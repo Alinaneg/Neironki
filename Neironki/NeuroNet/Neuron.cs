@@ -22,21 +22,22 @@ namespace Neironki.NeuroNet
         public Neuron(double[]memoryWeights, NeuronType typeNeuron)
         {
             type = typeNeuron;
-            weights= memoryWeights; 
+            weights= memoryWeights;
         }
 
-        public void Activator(double[]i)
+        public void Activator(double[] i)
         {
             inputs = i;
 
             double sum = weights[0];
 
-            for(int j=0;j<weights.Length; j++)
+            for (int j = 0; j < inputs.Length; j++)
             {
                 sum += inputs[j] * weights[j + 1];
             }
 
-            switch (type) {
+            switch (type)
+            {
                 case NeuronType.Midden:
                     output = Logist(sum);
                     derivative = Logist_Derivativator(sum);
@@ -45,7 +46,8 @@ namespace Neironki.NeuroNet
                     output = Exp(sum);
                     break;
             }
-    }
+        }
+
         private double Logist(double sum)
         {
             return 1.0 / (1.0 + Exp(-a * sum));
