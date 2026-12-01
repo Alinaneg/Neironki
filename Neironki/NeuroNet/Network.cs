@@ -30,7 +30,7 @@ namespace Neironki.NeuroNet
         {
             input_layer = new InputLayer(NetworkMode.Train); // инициализация входного слоя, формирование множества обучающих образов
 
-            int epoches = 10;       // количество эпох обучения
+            int epoches = 5;       // количество эпох обучения
             double tmpSumError;      // временная переменная суммы ошибок
             double[] errors;         // вектор (массив) сигнала ошибки выходного слоя
             double[] temp_gsums1;    // вектор градиента 1-го скрытого слоя

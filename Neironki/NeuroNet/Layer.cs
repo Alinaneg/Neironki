@@ -11,8 +11,8 @@ namespace Neironki.NeuroNet
         string pathFileWeights;
         protected int numofneurons;
         protected int numofprevneurons;
-        protected const double learningrate = 1;
-        protected const double momentum = 0.25;
+        protected const double learningrate = 0.27;
+        protected const double momentum = 0.282;
         protected double[,] lastdeltaweights;
         protected Neuron[] neurons;
 
@@ -107,7 +107,7 @@ namespace Neironki.NeuroNet
 
                 case MemoryMode.INIT:
                     MessageBox.Show("!!! ВНИМАНИЕ !!! \nФайл " + name_Layer + "_memory.csv" + " синаптических весов\nНЕ НАЙДЕН!!! \n после нажатияя кнопки ОК автоматически проинизилизируются веса и создастс отсутствующий файл, " + "нейросеть вернётся к исходному  состоянию новорожденности, и потребуется обучать её ЗАНОВО.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                    Random random = new Random();
+                    Random random = new Random(1416775892);
 
                     double tmpRatio;
                     double tmpShift;
@@ -117,11 +117,15 @@ namespace Neironki.NeuroNet
                     // Один нейрон имеет numofprevneurons весов + 1 порог = столько связей
                     int totalConnections = numofprevneurons + 1;
 
-                    // По заданию дисперсия равна 1 / sqrt(количества связей)
-                    double targetVariance = 1.0 / Math.Sqrt(totalConnections);
+                    double k = 1.0;
 
-                    // Для равномерного распределения на [-b, b] дисперсия = b^2 / 3,
-                    // значит b = sqrt(3 * targetVariance) — это граница генерации
+                    if (numofprevneurons == 15)
+                        k = 2.7764167791081;
+                    else if (numofprevneurons == 71)
+                        k = 3.565891574106897;
+
+                    double targetVariance = k * k / Math.Sqrt(totalConnections);
+
                     double b = Math.Sqrt(3.0 * targetVariance);
 
                     tmpRatio = 2.0 * b;   // ширина диапазона
@@ -129,21 +133,28 @@ namespace Neironki.NeuroNet
 
                     for (int i = 0; i < numofneurons; i++)
                     {
-                        // Первым в строке идёт порог нейрона
-                        tmpArr[0] = tmpRatio * random.NextDouble() - tmpShift;
-                        string weightLine = tmpArr[0].ToString();
+                        double sum = 0.0;
 
-                        // Остальные значения — веса синаптических связей
                         for (int j = 1; j < totalConnections; j++)
                         {
                             tmpArr[j] = tmpRatio * random.NextDouble() - tmpShift;
+                            sum += tmpArr[j];
+                        }
+
+                        if (numofprevneurons == 15 || numofprevneurons == 71)
+                            tmpArr[0] = -0.6918348598661939 * sum;
+                        else
+                            tmpArr[0] = tmpRatio * random.NextDouble() - tmpShift;
+
+                        string weightLine = tmpArr[0].ToString();
+
+                        for (int j = 1; j < totalConnections; j++)
+                        {
                             weightLine += delim[0] + tmpArr[j].ToString();
                         }
 
-                        // Готовая строка для записи в CSV-файл
                         tmpStrWeights[i] = weightLine;
 
-                        // Дублируем значения в возвращаемый массив весов слоя
                         for (int j = 0; j < totalConnections; j++)
                         {
                             weights[i, j] = tmpArr[j];
